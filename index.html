@@ -1,0 +1,1729 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ShoppingBag, 
+  Search, 
+  PlusCircle, 
+  Grid, 
+  Heart, 
+  Filter, 
+  ChevronRight, 
+  Check, 
+  Info, 
+  Phone, 
+  Mail, 
+  MapPin, 
+  User, 
+  Tag, 
+  Clock,
+  ArrowLeft,
+  Trash2,
+  Share2,
+  Sparkles,
+  Upload,
+  Image,
+  Settings,
+  ShieldCheck,
+  Edit2
+} from 'lucide-react';
+
+// Gambar latar belakang default permanen (Foto bersama Raja Ampat)
+const DEFAULT_BG = 'IMG.jpg';
+
+// Daftar Nama Lengkap Siswa YCAP (Berdasarkan data resmi Anda)
+const YCAP_STUDENTS_LIST = [
+  'Nataniel Somin Dimara',
+  'Yoses Vence Siori',
+  'Muhamad H.R Faisal Tanjung',
+  'Yeheskia Riko Mambrasar',
+  'Febrian Dimara',
+  'Melvin Salmon Kalami',
+  'Alvaro Esau Felix Dimara',
+  'Ledrik Otniel Mamarodi',
+  'Nicodemus Mambrasar',
+  'Gerson Wawiyai',
+  'Marco Geboy Mayor',
+  'Frans Alex Werinusa',
+  'Bram Hendrik Sauyai',
+  'Elkanus Ambafen',
+  'Markus Yoel Dimara',
+  'Donal Penyel Gaman',
+  'Hengki Bernat Mayor',
+  'Charles Kabes',
+  'Markus Fandek Hara',
+  'Huggo Israel Sanadi',
+  'David Rezakia Mambrasar',
+  'Beto Cristo Nataniel Burdam',
+  'Candra Luis Amunau',
+  'Aude Tuye Arwakon',
+  'Aingle Margareta Siori',
+  'Gloria Putri Enjel Dimara',
+  'Inggrit Sintike Kaloli',
+  'Neda Amina Rudisman',
+  'Yudris Enjel Levina Mundo',
+  'Herlina Marlince Dimara',
+  'Leberina Mambrasar',
+  'Jeni Aprince Mamarodi',
+  'Pascalita Olivia Kambu',
+  'Atin Cornelia Bonsapia',
+  'Fanita Mince Burdam',
+  'Elisabet Petronela Arwakon',
+  'Sarinande Putri Amelia Abaire',
+  'Netta Dlovia Mambrasar',
+  'Lohoni Arwakon',
+  'Olla',
+  'Diktri Florensia Umpain',
+  'Maryantina Papuani Waropen',
+  'Maryane Mambraku',
+  'Delila Awom',
+  'Mutiara Ayorbaba',
+  'Adelfia Ayelo'
+];
+
+// Pembungkus aman (Safe Wrapper) untuk LocalStorage guna menghindari QuotaExceededError jika kuota memori peranti penuh
+const safeLocalStorage = {
+  getItem: (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  },
+  setItem: (key, value) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      console.warn("Gagal menyimpan ke LocalStorage: Kuota penyimpanan penuh atau dinonaktifkan.", e);
+    }
+  },
+  removeItem: (key) => {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      // Abaikan jika gagal menghapus
+    }
+  }
+};
+
+// Komponen Vektor Logo Resmi Yayasan Cahaya Anak Papua (Presisi Tinggi, Tajam & Permanen Mutlak)
+const YCAPLogo = () => (
+  <svg viewBox="0 0 100 100" className="w-full h-full p-0.5" xmlns="http://www.w3.org/2000/svg">
+    {/* Lingkaran Latar Belakang Putih Bersih */}
+    <circle cx="50" cy="50" r="48" fill="#ffffff" />
+    
+    {/* Jalur Busur untuk Teks Melengkung */}
+    <path id="topTextArc" d="M 12,48 A 38,38 0 0,1 88,48" fill="none" />
+    <path id="bottomTextArc" d="M 85,54 A 35,35 0 0,1 15,54" fill="none" />
+    
+    {/* Emblem Lingkaran Biru di Tengah dengan Gradasi Indah */}
+    <defs>
+      <linearGradient id="logoSunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stopColor="#0ea5e9" />
+        <stop offset="100%" stopColor="#0284c7" />
+      </linearGradient>
+    </defs>
+    <circle cx="50" cy="46" r="25" fill="url(#logoSunGrad)" />
+    
+    {/* Matahari Putih Bersinar di Tengah */}
+    <circle cx="50" cy="46" r="8" fill="#ffffff" />
+    
+    {/* Sinar-sinar Matahari Tajam Melingkar */}
+    <polygon points="50,32 48.5,38 51.5,38" fill="#ffffff" />
+    <polygon points="50,60 48.5,54 51.5,54" fill="#ffffff" />
+    <polygon points="36,46 42,44.5 42,47.5" fill="#ffffff" />
+    <polygon points="64,46 58,44.5 58,47.5" fill="#ffffff" />
+    
+    <polygon points="40,36 45,41 43.5,42.5" fill="#ffffff" />
+    <polygon points="60,36 55,41 56.5,42.5" fill="#ffffff" />
+    <polygon points="40,56 45,51 43.5,49.5" fill="#ffffff" />
+    <polygon points="60,56 55,51 56.5,49.5" fill="#ffffff" />
+    
+    {/* Gelombang Daun Air Biru di Bagian Bawah */}
+    <path d="M 25,46 C 30,58 70,58 75,46 C 72,62 28,62 25,46 Z" fill="#0284c7" />
+    <path d="M 21,48 C 30,64 70,64 79,48 C 69,57 31,57 21,48 Z" fill="#0284c7" />
+    <path d="M 21,48 C 32,60 68,60 79,48 C 68,52 32,54 21,48 Z" fill="#0369a1" />
+    
+    {/* Teks Melengkung Atas: YAYASAN */}
+    <text className="font-sans font-black fill-[#0284c7] tracking-widest" fontSize="9" fontWeight="900">
+      <textPath href="#topTextArc" startOffset="50%" textAnchor="middle">YAYASAN</textPath>
+    </text>
+    
+    {/* Teks Melengkung Bawah: Cahaya Anak Papua */}
+    <text className="font-sans font-extrabold fill-[#0284c7]" fontSize="6.2" fontWeight="800">
+      <textPath href="#bottomTextArc" startOffset="50%" textAnchor="middle">Cahaya Anak Papua</textPath>
+    </text>
+  </svg>
+);
+
+// Dikosongkan sepenuhnya agar Anda dapat memajang poster kustom buatan sendiri
+const INITIAL_ARTWORKS = [];
+
+export default function App() {
+  // State Utama
+  const [artworks, setArtworks] = useState(() => {
+    const saved = safeLocalStorage.getItem('ycap_artworks');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Menyaring semua item bawaan lama agar terhapus permanen dari memori peramban
+      const filtered = parsed.filter(art => 
+        art.id !== '1' && 
+        art.id !== '2' && 
+        art.id !== '3' &&
+        art.id !== '4' &&
+        art.id !== '5' &&
+        art.id !== '6' &&
+        art.category !== 'Lukisan' &&
+        art.category !== 'Fotografi' &&
+        art.category !== 'Digital'
+      );
+      return filtered;
+    }
+    return INITIAL_ARTWORKS;
+  });
+  
+  const [cart, setCart] = useState(() => {
+    const saved = safeLocalStorage.getItem('ycap_cart');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return parsed.filter(item => 
+        item.id !== '1' && 
+        item.id !== '2' && 
+        item.id !== '3' && 
+        item.id !== '4' && 
+        item.id !== '5' &&
+        item.id !== '6' &&
+        item.category !== 'Lukisan' &&
+        item.category !== 'Fotografi' &&
+        item.category !== 'Digital'
+      );
+    }
+    return [];
+  });
+
+  // State Latar Belakang Kustom
+  const [bgUrl, setBgUrl] = useState(() => {
+    return safeLocalStorage.getItem('ycap_bg_url') || DEFAULT_BG;
+  });
+
+  // Alamat email bawaan diatur kosong agar admin bisa memasukkan sendiri secara permanen
+  const [adminEmail, setAdminEmail] = useState(() => {
+    return safeLocalStorage.getItem('ycap_admin_email') || '';
+  });
+
+  // Alamat utama yayasan kustom yang dapat diedit oleh admin
+  const [adminAddress, setAdminAddress] = useState(() => {
+    return safeLocalStorage.getItem('ycap_admin_address') || '';
+  });
+  
+  // State Navigasi & Tapis
+  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'gallery' | 'upload' | 'cart' | 'about'
+  const [selectedArtwork, setSelectedArtwork] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('Semua');
+  const [wishlist, setWishlist] = useState([]);
+
+  // State Panel Pengaturan Admin (Show/Hide) di Beranda
+  const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
+
+  // State Karya yang Sedang Diedit oleh Admin
+  const [editingArtwork, setEditingArtwork] = useState(null); 
+
+  // State Modal Konfirmasi Hapus Kustom (Mencegah eror iframe confirm)
+  const [deletingArtworkId, setDeletingArtworkId] = useState(null);
+
+  // State Borang Muat Naik Karya Baharu (Kategori default disesuaikan ke 'Poster Siswa')
+  const [newArtwork, setNewArtwork] = useState({
+    title: '',
+    creator: YCAP_STUDENTS_LIST[0], // Memilih nama siswa pertama secara default
+    customCreator: '', // Digunakan jika memilih opsi 'Tulis Nama Lainnya...'
+    class: '',
+    category: 'Poster Siswa',
+    price: '',
+    description: '',
+    image: '' // Menyimpan berkas poster yang diunggah dari laptop
+  });
+
+  // State Modal Pembelian Berjaya / Mesej Gmail
+  const [checkoutStatus, setCheckoutStatus] = useState(null); // null | 'success'
+
+  // Simpan data ke dalam LocalStorage secara otomatis dan real-time menggunakan helper aman
+  useEffect(() => {
+    safeLocalStorage.setItem('ycap_artworks', JSON.stringify(artworks));
+  }, [artworks]);
+
+  useEffect(() => {
+    safeLocalStorage.setItem('ycap_cart', JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    safeLocalStorage.setItem('ycap_admin_email', adminEmail);
+  }, [adminEmail]);
+
+  useEffect(() => {
+    safeLocalStorage.setItem('ycap_admin_address', adminAddress);
+  }, [adminAddress]);
+
+  useEffect(() => {
+    if (bgUrl) {
+      safeLocalStorage.setItem('ycap_bg_url', bgUrl);
+    } else {
+      safeLocalStorage.removeItem('ycap_bg_url');
+    }
+  }, [bgUrl]);
+
+  // Handler Ganti Latar Belakang Aplikasi - HANYA BISA DIULANG OLEH ADMIN DI DALAM PANEL ADMIN
+  const handleBgUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        alertCustom('Harap pilih file gambar yang valid!');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result;
+        setBgUrl(base64String);
+        safeLocalStorage.setItem('ycap_bg_url', base64String);
+        alertCustom('Latar belakang aplikasi berhasil diperbarui!');
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Reset Latar Belakang kembali ke Default Bawaan (Yaitu Foto Bersama Siswa Raja Ampat)
+  const handleResetBg = (e) => {
+    if (e) e.stopPropagation();
+    setBgUrl(DEFAULT_BG);
+    safeLocalStorage.setItem('ycap_bg_url', DEFAULT_BG);
+    alertCustom('Latar belakang berhasil dikembalikan ke foto bersama Raja Ampat.');
+  };
+
+  // Fungsi Ganti Poster Karya Buatan Siswa di Form Upload
+  const handleArtworkImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        alertCustom('Harap pilih file gambar poster yang valid!');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setNewArtwork(prev => ({ ...prev, image: reader.result }));
+        alertCustom('Berkas gambar poster berhasil dimuat!');
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Fungsi Hapus Karya Resmi dari Sisi Admin tanpa prompt confirm() bawaan pelayar
+  const requestDeleteArtwork = (id) => {
+    setDeletingArtworkId(id); // Membuka modal konfirmasi kustom
+  };
+
+  const confirmDeleteArtwork = () => {
+    if (deletingArtworkId) {
+      setArtworks(artworks.filter(art => art.id !== deletingArtworkId));
+      setCart(cart.filter(item => item.id !== deletingArtworkId));
+      if (selectedArtwork && selectedArtwork.id === deletingArtworkId) {
+        setSelectedArtwork(null);
+      }
+      setDeletingArtworkId(null);
+      alertCustom('Karya telah berhasil dihapus secara permanen.');
+    }
+  };
+
+  // Set Borang Edit Karya untuk Admin
+  const startEditingArtwork = (artwork) => {
+    setEditingArtwork({ ...artwork });
+  };
+
+  // Simpan Perubahan Edit Karya
+  const saveEditedArtwork = (e) => {
+    e.preventDefault();
+    if (!editingArtwork.title || !editingArtwork.creator || !editingArtwork.price || !editingArtwork.description || !editingArtwork.image) {
+      alertCustom('Harap isi semua kolom wajib termasuk mengunggah gambar poster!');
+      return;
+    }
+    setArtworks(artworks.map(art => art.id === editingArtwork.id ? { ...editingArtwork, price: parseInt(editingArtwork.price), title: editingArtwork.title, creator: editingArtwork.creator, class: editingArtwork.class, category: editingArtwork.category, description: editingArtwork.description, image: editingArtwork.image } : art));
+    
+    // Perbarui keranjang belanja jika item yang sama sedang ada di sana
+    setCart(cart.map(item => item.id === editingArtwork.id ? { ...editingArtwork, price: parseInt(editingArtwork.price), title: editingArtwork.title, creator: editingArtwork.creator, class: editingArtwork.class, category: editingArtwork.category, description: editingArtwork.description, image: editingArtwork.image } : item));
+    
+    if (selectedArtwork && selectedArtwork.id === editingArtwork.id) {
+      setSelectedArtwork({ ...editingArtwork, price: parseInt(editingArtwork.price) });
+    }
+    
+    setEditingArtwork(null);
+    alertCustom('Perubahan karya berhasil disimpan!');
+  };
+
+  // Pengendali Suka Karya
+  const handleLike = (id, e) => {
+    e.stopPropagation();
+    setArtworks(prev => prev.map(art => {
+      if (art.id === id) {
+        const isLiked = wishlist.includes(id);
+        if (isLiked) {
+          setWishlist(wishlist.filter(item => item !== id));
+          return { ...art, likes: art.likes - 1 };
+        } else {
+          setWishlist([...wishlist, id]);
+          return { ...art, likes: art.likes + 1 };
+        }
+      }
+      return art;
+    }));
+  };
+
+  // Tambah ke dalam Bakul
+  const addToCart = (artwork, e) => {
+    if (e) e.stopPropagation();
+    if (cart.some(item => item.id === artwork.id)) {
+      alertCustom('Karya ini sudah ada di dalam bakul belanjaan anda!');
+      return;
+    }
+    setCart([...cart, artwork]);
+    alertCustom(`Berjaya menambah "${artwork.title}" ke dalam bakul!`);
+  };
+
+  // Padam daripada Bakul
+  const removeFromCart = (id) => {
+    setCart(cart.filter(item => item.id !== id));
+  };
+
+  // Amaran Tersuai menggantikan amaran pelayar
+  const [alertMsg, setAlertMsg] = useState('');
+  const alertCustom = (msg) => {
+    setAlertMsg(msg);
+    setTimeout(() => {
+      setAlertMsg('');
+    }, 3000);
+  };
+
+  // Pengendali Hantar Karya Baharu
+  const handleUploadSubmit = (e) => {
+    e.preventDefault();
+    
+    // Menentukan nama pembuat (bisa dari pilihan atau input kustom)
+    const finalCreator = newArtwork.creator === 'Lainnya' 
+      ? newArtwork.customCreator 
+      : newArtwork.creator;
+
+    if (!newArtwork.title || !finalCreator || !newArtwork.price || !newArtwork.description) {
+      alertCustom('Sila lengkapkan semua butiran borang!');
+      return;
+    }
+
+    // WAJIBKAN GAMBAR POSTER: Memaksa admin/pengguna mengunggah gambar asli, menolak templat AI otomatis
+    if (!newArtwork.image) {
+      alertCustom('Harap unggah berkas gambar poster asli Anda dari laptop!');
+      return;
+    }
+
+    const addedArtwork = {
+      id: Date.now().toString(),
+      title: newArtwork.title,
+      creator: finalCreator,
+      class: newArtwork.class,
+      category: newArtwork.category,
+      price: parseInt(newArtwork.price),
+      image: newArtwork.image, // Hanya menggunakan berkas poster nyata yang diunggah secara manual
+      description: newArtwork.description,
+      views: 1,
+      likes: 0,
+      status: 'Tersedia'
+    };
+
+    setArtworks([addedArtwork, ...artworks]);
+    alertCustom('Karya baru Anda berhasil dipajang di galeri!');
+    // Set semula borang
+    setNewArtwork({
+      title: '',
+      creator: YCAP_STUDENTS_LIST[0],
+      customCreator: '',
+      class: '',
+      category: 'Poster Siswa',
+      price: '',
+      description: '',
+      image: ''
+    });
+    setActiveTab('gallery');
+  };
+
+  // Tapis Karya berdasarkan Kategori dan Carian (Hanya Poster Siswa & Aksesoris)
+  const filteredArtworks = artworks.filter(art => {
+    const matchCategory = selectedCategory === 'Semua' || art.category === selectedCategory;
+    const matchSearch = art.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                        art.creator.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        art.class.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCategory && matchSearch;
+  });
+
+  // Hanya menyisakan kategori 'Semua', 'Poster Siswa', dan 'Aksesoris'
+  const categories = ['Semua', 'Poster Siswa', 'Aksesoris'];
+
+  // Kira jumlah harga bakul
+  const totalCartPrice = cart.reduce((total, item) => total + item.price, 0);
+
+  // Kirim Email Checkout Simulasi (Pengganti WhatsApp)
+  const handleCheckoutEmail = () => {
+    if (cart.length === 0) return;
+    if (!adminEmail) {
+      alertCustom('Silakan atur alamat email resmi penerima di Panel Kendali Admin terlebih dahulu!');
+      setIsAdminPanelOpen(true);
+      return;
+    }
+    
+    let subject = encodeURIComponent("Pembelian Karya Siswa YCAP - Pesanan Baru");
+    let body = `Halo Admin YCAP,\n\nSaya tertarik untuk membeli karya siswa berikut ini:\n\n`;
+    cart.forEach((item, index) => {
+      body += `${index + 1}. *${item.title}* karya ${item.creator} - Rp ${item.price.toLocaleString('id-ID')}\n`;
+    });
+    body += `\n*Total Nilai Apresiasi/Donasi:* Rp ${totalCartPrice.toLocaleString('id-ID')}\n\n`;
+    body += `Mohon info kelanjutan nomor rekening donasi resmi dan prosedur pengirimannya. Terima kasih!`;
+
+    const encodedBody = encodeURIComponent(body);
+    const mailtoUrl = `mailto:${adminEmail}?subject=${subject}&body=${encodedBody}`;
+    
+    // Buka aplikasi email default pengguna
+    window.open(mailtoUrl, '_blank');
+    
+    // Kosongkan bakul & tunjukkan modal berjaya
+    setCart([]);
+    setCheckoutStatus('success');
+  };
+
+  return (
+    <div 
+      className="min-h-screen text-slate-800 flex flex-col font-sans transition-all duration-300 relative bg-slate-50"
+      style={{
+        backgroundImage: bgUrl ? `url(${bgUrl})` : 'none',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
+        backgroundRepeat: 'no-repeat',
+      }}
+    >
+      {/* Overlay dengan transparansi kustom (35%) agar foto dari galeri yang dipasang sebagai background terlihat sangat jelas */}
+      {bgUrl && (
+        <div className="absolute inset-0 bg-slate-50/35 backdrop-blur-[0.5px] pointer-events-none z-0"></div>
+      )}
+      
+      {/* Pembungkus Konten Utama untuk mengontrol susunan z-index di atas overlay */}
+      <div className="relative z-10 flex flex-col min-h-screen w-full">
+        
+        {/* Amaran Tersuai */}
+        {alertMsg && (
+          <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-emerald-600 text-white px-6 py-3 rounded-full shadow-lg flex items-center space-x-2 transition-all duration-300 animate-bounce">
+            <Sparkles className="w-5 h-5" />
+            <span className="font-medium text-sm md:text-base">{alertMsg}</span>
+          </div>
+        )}
+
+        {/* HEADER UTAMA */}
+        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            
+            {/* Logo YCAP Store - Diperbarui secara kekal dengan Logo Rasmi Yayasan Cahaya Anak Papua */}
+            <div 
+              className="flex items-center space-x-3 cursor-pointer group" 
+              onClick={() => { setActiveTab('home'); setSelectedArtwork(null); }}
+            >
+              {/* Bekas Logo Putih Bersih dengan Border Lembut yang Memuatkan Logo Rasmi Secara Kekal */}
+              <div className="bg-white border border-slate-200 w-11 h-11 rounded-xl text-sky-600 shadow-sm flex items-center justify-center overflow-hidden">
+                <YCAPLogo />
+              </div>
+              <div>
+                {/* Diperbarui: Nama aplikasi diubah menjadi Karya Siswa YCAP */}
+                <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">Karya Siswa YCAP</span>
+              </div>
+            </div>
+
+            {/* Navigasi Desktop */}
+            <nav className="hidden md:flex space-x-8 font-medium">
+              <button 
+                onClick={() => { setActiveTab('home'); setSelectedArtwork(null); }}
+                className={`pb-1 border-b-2 transition-all duration-200 ${activeTab === 'home' ? 'border-sky-600 text-sky-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              >
+                Beranda
+              </button>
+              <button 
+                onClick={() => { setActiveTab('gallery'); setSelectedArtwork(null); }}
+                className={`pb-1 border-b-2 transition-all duration-200 ${activeTab === 'gallery' ? 'border-sky-600 text-sky-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              >
+                Galeri Karya
+              </button>
+              <button 
+                onClick={() => { setActiveTab('upload'); setSelectedArtwork(null); }}
+                className={`pb-1 border-b-2 transition-all duration-200 ${activeTab === 'upload' ? 'border-sky-600 text-sky-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              >
+                Pajang Karya
+              </button>
+              <button 
+                onClick={() => { setActiveTab('about'); setSelectedArtwork(null); }}
+                className={`pb-1 border-b-2 transition-all duration-200 ${activeTab === 'about' ? 'border-sky-600 text-sky-600' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              >
+                Tentang YCAP
+              </button>
+            </nav>
+
+            {/* Keranjang & CTA */}
+            <div className="flex items-center space-x-4">
+              <button 
+                onClick={() => { setActiveTab('cart'); setSelectedArtwork(null); }}
+                className="relative p-2.5 text-slate-600 hover:text-sky-600 hover:bg-slate-55 rounded-full transition-colors"
+                aria-label="Keranjang Belanja"
+              >
+                <ShoppingBag className="w-6 h-6" />
+                {cart.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center animate-pulse">
+                    {cart.length}
+                  </span>
+                )}
+              </button>
+              
+              <button 
+                onClick={() => { setActiveTab('upload'); setSelectedArtwork(null); }}
+                className="hidden sm:flex items-center space-x-2 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white px-4 py-2.5 rounded-xl shadow-md transition-all font-semibold text-sm"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>Unggah Karya</span>
+              </button>
+            </div>
+
+          </div>
+        </header>
+
+        {/* MENU NAVIGASI MOBILE (Bawah Skrin) */}
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-100 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] z-40 px-6 py-3 flex justify-between items-center">
+          <button 
+            onClick={() => { setActiveTab('home'); setSelectedArtwork(null); }}
+            className={`flex flex-col items-center space-y-1 ${activeTab === 'home' ? 'text-sky-600' : 'text-slate-400'}`}
+          >
+            <Grid className="w-5 h-5" />
+            <span className="text-[10px] font-bold">Home</span>
+          </button>
+          <button 
+            onClick={() => { setActiveTab('gallery'); setSelectedArtwork(null); }}
+            className={`flex flex-col items-center space-y-1 ${activeTab === 'gallery' ? 'text-sky-600' : 'text-slate-400'}`}
+          >
+            <Filter className="w-5 h-5" />
+            <span className="text-[10px] font-bold">Galeri</span>
+          </button>
+          <button 
+            onClick={() => { setActiveTab('upload'); setSelectedArtwork(null); }}
+            className={`flex flex-col items-center space-y-1 ${activeTab === 'upload' ? 'text-sky-600' : 'text-slate-400'}`}
+          >
+            <PlusCircle className="w-5 h-5" />
+            <span className="text-[10px] font-bold">Unggah</span>
+          </button>
+          <button 
+            onClick={() => { setActiveTab('cart'); setSelectedArtwork(null); }}
+            className={`flex flex-col items-center space-y-1 ${activeTab === 'cart' ? 'text-sky-600' : 'text-slate-400'}`}
+          >
+            <div className="relative">
+              <ShoppingBag className="w-5 h-5" />
+              {cart.length > 0 && <span className="absolute -top-1 -right-2 bg-rose-500 w-2 h-2 rounded-full"></span>}
+            </div>
+            <span className="text-[10px] font-bold">Keranjang</span>
+          </button>
+          <button 
+            onClick={() => { setActiveTab('about'); setSelectedArtwork(null); }}
+            className={`flex flex-col items-center space-y-1 ${activeTab === 'about' ? 'text-sky-600' : 'text-slate-400'}`}
+          >
+            <Info className="w-5 h-5" />
+            <span className="text-[10px] font-bold">Tentang</span>
+          </button>
+        </nav>
+
+        {/* AREA KANDUNGAN UTAMA */}
+        <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 md:pb-12">
+          
+          {/* JIKA MEMBUKA DETAIL KARYA */}
+          {selectedArtwork ? (
+            <div className="bg-white rounded-3xl shadow-xl overflow-hidden max-w-5xl mx-auto transition-all duration-300">
+              <div className="p-4 md:p-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                <button 
+                  onClick={() => setSelectedArtwork(null)}
+                  className="flex items-center space-x-2 text-slate-600 hover:text-sky-600 transition-colors font-medium"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                  <span>Kembali ke Galeri</span>
+                </button>
+                <div className="flex space-x-2">
+                  <button 
+                    onClick={(e) => handleLike(selectedArtwork.id, e)}
+                    className={`p-2.5 rounded-full border transition-all ${wishlist.includes(selectedArtwork.id) ? 'bg-rose-50 border-rose-200 text-rose-500' : 'bg-white border-slate-200 text-slate-400 hover:text-rose-500'}`}
+                  >
+                    <Heart className="w-5 h-5 fill-current" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 md:p-10">
+                {/* Gambar Detail */}
+                <div className="aspect-square w-full overflow-hidden rounded-2xl bg-slate-100 shadow-md">
+                  <img 
+                    src={selectedArtwork.image} 
+                    alt={selectedArtwork.title} 
+                    className="w-full h-full object-cover object-center transform hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+
+                {/* Deskripsi Detail */}
+                <div className="flex flex-col justify-between space-y-6">
+                  <div>
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 mb-3 border border-sky-100">
+                      <Tag className="w-3.5 h-3.5 mr-1" />
+                      {selectedArtwork.category}
+                    </span>
+                    
+                    {/* Judul, Profil Kreator, dan Deskripsi Karya */}
+                    <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-snug mt-2">
+                      {selectedArtwork.title}
+                    </h1>
+
+                    {/* Informasi Pembuat Karya Siswa */}
+                    <div className="mt-4 flex items-center space-x-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                      <div className="bg-indigo-100 text-indigo-700 p-2.5 rounded-xl">
+                        <User className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-400 font-medium">Karya Kreatif Siswa</p>
+                        <h4 className="font-bold text-slate-800 text-sm md:text-base">{selectedArtwork.creator}</h4>
+                        <p className="text-xs text-slate-500">{selectedArtwork.class}</p>
+                      </div>
+                    </div>
+
+                    {/* Deskripsi Teks Cerita Karya */}
+                    <div className="mt-6 border-t border-slate-100 pt-6">
+                      <h3 className="font-bold text-slate-800 text-base mb-2">Deskripsi Karya</h3>
+                      <p className="text-slate-650 text-sm leading-relaxed whitespace-pre-line">{selectedArtwork.description}</p>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-slate-100 pt-6 mt-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <span className="text-xs text-slate-400 block font-medium">Donasi / Harga Apresiasi</span>
+                        <span className="text-3xl font-black text-slate-900">
+                          Rp {selectedArtwork.price.toLocaleString('id-ID')}
+                        </span>
+                      </div>
+                      <span className="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1.5 rounded-lg border border-emerald-100 flex items-center">
+                        <Check className="w-3.5 h-3.5 mr-1" /> Ready Stock
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <button 
+                        onClick={() => {
+                          addToCart(selectedArtwork);
+                        }}
+                        className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center space-x-2 text-sm"
+                      >
+                        <ShoppingBag className="w-4.5 h-4.5" />
+                        <span>Masuk Keranjang</span>
+                      </button>
+                      <button 
+                        onClick={() => {
+                          if (!adminEmail) {
+                            alertCustom('Silakan atur alamat email resmi penerima di Panel Kendali Admin terlebih dahulu!');
+                            setIsAdminPanelOpen(true);
+                            return;
+                          }
+                          let subject = encodeURIComponent(`Minat Membeli Karya: ${selectedArtwork.title}`);
+                          let body = encodeURIComponent(`Halo Admin YCAP,\n\nSaya berminat langsung membeli karya berikut:\n- Nama Karya: ${selectedArtwork.title}\n- Harga: Rp ${selectedArtwork.price.toLocaleString('id-ID')}\n- Kreator: ${selectedArtwork.creator}\n\nMohon info kelanjutan proses pembayarannya. Terima kasih!`);
+                          window.open(`mailto:${adminEmail}?subject=${subject}&body=${body}`, '_blank');
+                        }}
+                        className="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-md flex items-center justify-center space-x-2 text-sm"
+                      >
+                        <Mail className="w-4.5 h-4.5" />
+                        <span>Beli via Email</span>
+                      </button>
+                    </div>
+                    
+                    <p className="text-[11px] text-center text-slate-400 mt-4 leading-relaxed">
+                      100% dari hasil penjualan karya siswa didonasikan kembali untuk mendukung program pembinaan bakat, modal kreativitas siswa, serta operasional yayasan YCAP.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* TAB UTAMA */
+            <div>
+              
+              {/* 1. BERANDA (HOME) */}
+              {activeTab === 'home' && (
+                <div className="space-y-12 animate-in fade-in duration-300">
+                  
+                  {/* FITUR PANEL KUSTOMISASI UNTUK ADMIN/PEMILIK DI HALAMAN UTAMA */}
+                  <div className="flex justify-end -mb-8">
+                    <button 
+                      onClick={() => setIsAdminPanelOpen(!isAdminPanelOpen)}
+                      className="bg-white/90 border border-slate-200 text-slate-700 hover:text-sky-600 hover:border-sky-300 font-semibold px-4 py-2 rounded-xl text-xs flex items-center space-x-2 shadow-sm transition-all z-10"
+                    >
+                      <ShieldCheck className="w-4.5 h-4.5 text-sky-600" />
+                      <span>{isAdminPanelOpen ? 'Tutup Panel Kendali' : 'Pusat Kendali Admin YCAP'}</span>
+                    </button>
+                  </div>
+
+                  {/* Panel Pengaturan Identitas yang Digeser Secara Permanen ke Halaman Utama */}
+                  {isAdminPanelOpen && (
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
+                      <div className="flex items-center space-x-2 border-b border-slate-100 pb-3">
+                        <Sparkles className="w-5 h-5 text-sky-600" />
+                        <h3 className="text-base font-extrabold text-slate-800">Pusat Kendali Utama Admin YCAP (Kunci Keamanan)</h3>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+
+                        {/* Setelan Latar Belakang Aplikasi: Terkunci di dalam Pusat Kendali Admin */}
+                        <div className="space-y-3 md:col-span-2">
+                          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Latar Belakang Aplikasi (Hanya Admin)</span>
+                          <div className="flex items-center gap-4">
+                            <div className="w-14 h-16 bg-white border border-slate-200 rounded-2xl flex-shrink-0 flex items-center justify-center text-sky-600 overflow-hidden shadow-sm">
+                              {bgUrl ? (
+                                <img src={bgUrl} alt="Bg Kustom" className="w-full h-full object-cover" />
+                              ) : (
+                                <Image className="w-7 h-7 text-sky-600" />
+                              )}
+                            </div>
+                            
+                            <div className="flex flex-col gap-1.5">
+                              <label 
+                                htmlFor="bg-app-upload" 
+                                className="cursor-pointer bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-[11px] transition-all flex items-center space-x-1.5 shadow-sm w-fit"
+                              >
+                                <Upload className="w-3 h-3" />
+                                <span>Pilih Latar Baru</span>
+                              </label>
+                              <input 
+                                type="file" 
+                                id="bg-app-upload" 
+                                accept="image/*" 
+                                onChange={handleBgUpload} 
+                                className="hidden" 
+                              />
+                              
+                              {bgUrl !== DEFAULT_BG && bgUrl && (
+                                <button 
+                                  type="button"
+                                  onClick={handleResetBg}
+                                  className="bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-4 py-1.5 rounded-xl text-[10px] transition-all flex items-center space-x-1 w-fit"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  <span>Kembalikan Default (Raja Ampat)</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Setelan 3: Alamat Email Tujuan Pembelian */}
+                        <div className="space-y-3 md:col-span-2 border-t border-slate-100 pt-4">
+                          <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Email Resmi Penerima Pesanan (Gmail)</label>
+                          <div className="flex gap-3">
+                            <input 
+                              type="email"
+                              value={adminEmail}
+                              onChange={(e) => setAdminEmail(e.target.value)}
+                              placeholder="Masukkan email resmi penerima..."
+                              className="w-full max-w-md bg-slate-50 border border-slate-200 rounded-xl py-2 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                            />
+                            <button 
+                              onClick={() => alertCustom('Email resmi pesanan berhasil disimpan!')}
+                              className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2 rounded-xl text-xs transition-all shadow-sm"
+                            >
+                              Simpan Email
+                            </button>
+                          </div>
+                          <span className="text-[10px] text-slate-400 block">Setiap pesanan/donasi karya dari pengunjung akan diarahkan secara dinamis ke alamat email ini.</span>
+                        </div>
+
+                        {/* Setelan 3.5: Alamat Utama Yayasan (Dapat Diedit Admin) */}
+                        <div className="space-y-3 md:col-span-2 border-t border-slate-100 pt-4">
+                          <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Alamat Utama Yayasan (Maps)</label>
+                          <div className="flex gap-3">
+                            <input 
+                              type="text"
+                              value={adminAddress}
+                              onChange={(e) => setAdminAddress(e.target.value)}
+                              placeholder="Masukkan alamat lengkap sekretariat..."
+                              className="w-full max-w-md bg-slate-50 border border-slate-200 rounded-xl py-2 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                            />
+                            <button 
+                              onClick={() => alertCustom('Alamat utama yayasan berhasil disimpan!')}
+                              className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2 rounded-xl text-xs transition-all shadow-sm"
+                            >
+                              Simpan Alamat
+                            </button>
+                          </div>
+                          <span className="text-[10px] text-slate-400 block">Alamat ini akan ditampilkan di halaman Tentang YCAP dan dapat diklik oleh pengunjung untuk membuka peta.</span>
+                        </div>
+
+                        {/* Setelan 4: Pengelolaan Karya Siswa (Edit / Hapus) */}
+                        <div className="space-y-3 md:col-span-2 border-t border-slate-100 pt-4">
+                          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Daftar Kelola Karya Aktif</span>
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-left text-xs text-slate-700">
+                              <thead className="bg-slate-50 text-slate-500 font-bold uppercase">
+                                <tr>
+                                  <th className="p-3">Judul Karya</th>
+                                  <th className="p-3">Kreator</th>
+                                  <th className="p-3">Kategori</th>
+                                  <th className="p-3">Apresiasi (Rp)</th>
+                                  <th className="p-3 text-center">Aksi</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100">
+                                {artworks.map((art) => (
+                                  <tr key={art.id} className="hover:bg-slate-50/50">
+                                    <td className="p-3 font-semibold text-slate-900">{art.title}</td>
+                                    <td className="p-3">{art.creator} ({art.class})</td>
+                                    <td className="p-3"><span className="bg-slate-100 px-2 py-0.5 rounded">{art.category}</span></td>
+                                    <td className="p-3 font-bold">Rp {art.price.toLocaleString('id-ID')}</td>
+                                    <td className="p-3 flex justify-center space-x-2">
+                                      {/* Tombol pemicu edit karya khusus admin */}
+                                      <button 
+                                        onClick={() => startEditingArtwork(art)}
+                                        className="p-1.5 text-sky-600 hover:bg-sky-50 rounded"
+                                        title="Edit Karya"
+                                      >
+                                        <Edit2 className="w-4 h-4" />
+                                      </button>
+                                      {/* Menggunakan fungsi kustom konfirmasi untuk menghapus karya secara aman */}
+                                      <button 
+                                        onClick={() => requestDeleteArtwork(art.id)}
+                                        className="p-1.5 text-rose-500 hover:bg-rose-50 rounded"
+                                        title="Hapus Permanen"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Hero Section - Minimalis Putih Bersih */}
+                  <div className="relative overflow-hidden bg-white border border-slate-200 text-slate-850 rounded-3xl px-6 py-12 md:py-20 md:px-12 shadow-lg flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,165,233,0.08),transparent_45%)]"></div>
+                    
+                    <div className="max-w-2xl z-10 space-y-6 text-center md:text-left">
+                      <div className="inline-flex items-center space-x-2 bg-sky-50 px-4 py-1.5 rounded-full text-xs font-semibold text-sky-700 border border-sky-100">
+                        <Sparkles className="w-4.5 h-4.5" />
+                        <span>Galeri Seni & Kerajinan Kreasi Anak Bangsa</span>
+                      </div>
+                      
+                      <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight text-slate-900">
+                        Apresiasi Bakat Siswa <span className="bg-gradient-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent">YCAP</span> Melalui Karya Nyata
+                      </h1>
+                      
+                      <p className="text-slate-650 text-sm md:text-base leading-relaxed max-w-xl">
+                        Selamat datang di pasar kreasi digital dan kriya fisik buatan siswa binaan YCAP. Dapatkan karya bernilai seni tinggi sekaligus dukung pendidikan anak bangsa.
+                      </p>
+
+                      <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start pt-2">
+                        <button 
+                          onClick={() => setActiveTab('gallery')}
+                          className="bg-sky-600 hover:bg-sky-700 text-white font-bold px-8 py-3.5 rounded-xl transition-all shadow-lg shadow-sky-500/10 text-sm md:text-base"
+                        >
+                          Jelajahi Karya
+                        </button>
+                        <button 
+                          onClick={() => setActiveTab('about')}
+                          className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-8 py-3.5 rounded-xl border border-slate-200 transition-all text-sm md:text-base"
+                        >
+                          Pelajari YCAP
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Visual Art Preview di Hero - Ditampilkan menggunakan "Tas Anyaman Serat Pisang" */}
+                    <div className="relative z-10 w-full max-w-sm md:max-w-md hidden lg:block">
+                      <div className="relative group">
+                        <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 opacity-20 blur-xl group-hover:opacity-30 transition-all"></div>
+                        <div className="relative bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md">
+                          <img 
+                            src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80" 
+                            alt="Hero Preview" 
+                            className="w-full h-64 object-cover"
+                          />
+                          <div className="p-4 bg-slate-50/90 backdrop-blur-sm">
+                            <h4 className="font-bold text-slate-800 text-base">Tas Anyaman Serat Pisang</h4>
+                            <p className="text-xs text-slate-400">Kerajinan oleh Siti Rahma (Kelas XII)</p>
+                            <div className="flex justify-between items-center mt-3">
+                              <span className="text-sky-600 font-extrabold text-sm">Rp 120.000</span>
+                              <span className="text-[10px] bg-sky-100 text-sky-700 font-bold px-2 py-1 rounded">Kerajinan</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Akses Cepat Belanja Pembeli (Item Akses Belanja Khusus di Halaman Utama) */}
+                  <div className="bg-gradient-to-r from-sky-500 to-indigo-600 rounded-3xl p-6 md:p-8 text-white shadow-lg flex flex-col md:flex-row items-center justify-between gap-6 transition-all duration-300 hover:shadow-xl">
+                    <div className="space-y-2">
+                      <h3 className="text-xl md:text-2xl font-black flex items-center gap-2">
+                        <ShoppingBag className="w-6 h-6 animate-bounce text-yellow-300" />
+                        <span>Akses Belanja Pengunjung & Pembeli</span>
+                      </h3>
+                      <p className="text-sky-100 text-xs md:text-sm max-w-xl">
+                        Dukung kemandirian kreativitas anak-anak Raja Ampat. Masuk ke halaman toko untuk memilih dan membeli poster kriya serta aksesoris terbaik buatan siswa YCAP.
+                      </p>
+                    </div>
+                    <button 
+                      onClick={() => {
+                        setActiveTab('gallery');
+                        setSelectedCategory('Semua');
+                        setSelectedArtwork(null);
+                      }}
+                      className="bg-white hover:bg-sky-50 text-sky-700 font-extrabold px-7 py-3.5 rounded-2xl shadow-md transition-all text-sm whitespace-nowrap flex items-center gap-2"
+                    >
+                      <span>Mulai Belanja Sekarang</span>
+                      <ChevronRight className="w-4 h-4 text-sky-700" />
+                    </button>
+                  </div>
+
+                  {/* Banner Dukungan Donasi */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="bg-white/90 backdrop-blur p-6 rounded-2xl border border-slate-100 shadow-sm flex items-start space-x-4">
+                      <div className="bg-emerald-50 text-emerald-600 p-3 rounded-xl">
+                        <Check className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 text-lg">100% Untuk Siswa</h4>
+                        <p className="text-slate-500 text-xs md:text-sm mt-1">Seluruh hasil penjualan diserahkan untuk pengembangan keterampilan siswa kreator.</p>
+                      </div>
+                    </div>
+                    <div className="bg-white/90 backdrop-blur p-6 rounded-2xl border border-slate-100 shadow-sm flex items-start space-x-4">
+                      <div className="bg-sky-50 text-sky-600 p-3 rounded-xl">
+                        <Sparkles className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 text-lg">Kualitas Eksklusif</h4>
+                        <p className="text-slate-500 text-xs md:text-sm mt-1">Karya yang dipajang lolos kurasi tim pengajar dengan jaminan orisinalitas tinggi.</p>
+                      </div>
+                    </div>
+                    <div className="bg-white/90 backdrop-blur p-6 rounded-2xl border border-slate-100 shadow-sm flex items-start space-x-4">
+                      <div className="bg-indigo-50 text-indigo-600 p-3 rounded-xl">
+                        <Heart className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-slate-800 text-lg">Donasi & Apresiasi</h4>
+                        <p className="text-slate-500 text-xs md:text-sm mt-1">Setiap pembelian membantu kemandirian ekonomi siswa dan masa depan YCAP.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 2. GALERI (GALLERY) */}
+              {activeTab === 'gallery' && (
+                <div className="space-y-8 animate-in fade-in duration-300">
+                  {/* Header Galeri */}
+                  <div className="text-center max-w-2xl mx-auto space-y-3">
+                    <h2 className="text-3xl font-extrabold text-slate-950">Eksplorasi Galeri Karya</h2>
+                    <p className="text-slate-500 text-sm">Cari karya favorit Anda berdasarkan kategori, kata kunci, atau nama siswa.</p>
+                  </div>
+
+                  {/* Filter & Search Bar */}
+                  <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white/90 backdrop-blur p-4 rounded-2xl border border-slate-100 shadow-sm">
+                    {/* Pencarian */}
+                    <div className="relative w-full md:max-w-xs">
+                      <Search className="w-5 h-5 absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400" />
+                      <input 
+                        type="text" 
+                        placeholder="Cari karya atau siswa..." 
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full bg-slate-50/50 border border-slate-200 rounded-xl py-2.5 pl-11 pr-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                      />
+                    </div>
+
+                    {/* Kategori Horizontal Scrollable */}
+                    <div className="flex items-center space-x-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
+                      {categories.map((cat) => (
+                        <button
+                          key={cat}
+                          onClick={() => setSelectedCategory(cat)}
+                          className={`whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all ${selectedCategory === cat ? 'bg-sky-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Grid Output */}
+                  {filteredArtworks.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {filteredArtworks.map((art) => (
+                        <div 
+                          key={art.id} 
+                          onClick={() => setSelectedArtwork(art)}
+                          className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 cursor-pointer group flex flex-col p-5 space-y-4"
+                        >
+                          {/* Sempadan Atas: Kategori & Tombol Suka */}
+                          <div className="flex justify-between items-start">
+                            <span className="text-xs font-bold px-2.5 py-1 bg-sky-50 text-sky-700 rounded-lg">
+                              {art.category}
+                            </span>
+                            <button 
+                              onClick={(e) => handleLike(art.id, e)}
+                              className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-rose-500 rounded-full transition-all"
+                            >
+                              <Heart className={`w-4.5 h-4.5 ${wishlist.includes(art.id) ? 'fill-rose-500 text-rose-500' : ''}`} />
+                            </button>
+                          </div>
+
+                          {/* DIBAIKI: Menampilkan gambar poster karya siswa di galeri agar langsung muncul saat ditambahkan */}
+                          {art.image && (
+                            <div className="aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100 border border-slate-100">
+                              <img 
+                                src={art.image} 
+                                alt={art.title} 
+                                className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-300"
+                                onError={(e) => {
+                                  e.target.onerror = null;
+                                  e.target.src = 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80';
+                                }}
+                              />
+                            </div>
+                          )}
+
+                          {/* Informasi Utama */}
+                          <div className="flex-grow">
+                            <h3 className="font-extrabold text-slate-800 text-base group-hover:text-sky-600 transition-colors line-clamp-1">
+                              {art.title}
+                            </h3>
+                            <div className="flex items-center space-x-1 text-xs text-slate-400 mt-1">
+                              <User className="w-3.5 h-3.5" />
+                              <span>{art.creator} ({art.class})</span>
+                            </div>
+                          </div>
+
+                          {/* Detail Sempadan Bawah & Tombol Bakul */}
+                          <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                            <div>
+                              <span className="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">Apresiasi</span>
+                              <span className="font-extrabold text-slate-900 text-base">Rp {art.price.toLocaleString('id-ID')}</span>
+                            </div>
+                            <button 
+                              onClick={(e) => addToCart(art, e)}
+                              className="bg-sky-50 text-sky-600 hover:bg-sky-100 p-2.5 rounded-xl transition-all"
+                            >
+                              <ShoppingBag className="w-4.5 h-4.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-16 bg-white/90 backdrop-blur rounded-2xl border border-slate-100 shadow-sm max-w-md mx-auto space-y-4">
+                      <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto" />
+                      <h3 className="text-lg font-bold text-slate-700">Belum Ada Poster Karya</h3>
+                      <p className="text-slate-400 text-sm px-6">Gunakan menu admin di Beranda atau tombol "Unggah Karya" di atas untuk menambahkan poster baru Anda.</p>
+                      <button 
+                        onClick={() => { setActiveTab('upload'); setSelectedArtwork(null); }}
+                        className="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-all shadow-md"
+                      >
+                        Pajang Karya Sekarang
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 3. UNGGAH KARYA */}
+              {activeTab === 'upload' && (
+                <div className="max-w-3xl mx-auto space-y-8 animate-in fade-in duration-300">
+                  <div className="text-center space-y-2">
+                    <div className="bg-sky-50 text-sky-600 p-3.5 rounded-full inline-block mb-2">
+                      <PlusCircle className="w-8 h-8" />
+                    </div>
+                    <h2 className="text-2xl md:text-3xl font-extrabold text-slate-950">Pajang Karya Kreatifmu</h2>
+                    {/* Teks petunjuk siswa berwarna hitam pekat */}
+                    <p className="text-slate-950 font-medium text-sm max-w-lg mx-auto">
+                      Khusus untuk siswa YCAP, tunjukkan hasil karyamu di sini agar diapresiasi dan dimiliki oleh para donatur serta publik umum.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleUploadSubmit} className="bg-white rounded-2xl border border-slate-100 shadow-md p-6 md:p-8 space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* Judul Karya */}
+                      <div className="space-y-1.5 md:col-span-2">
+                        <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Judul Karya <span className="text-rose-500">*</span></label>
+                        <input 
+                          type="text" 
+                          required
+                          placeholder="Contoh: Lukisan Senja Bali"
+                          value={newArtwork.title}
+                          onChange={(e) => setNewArtwork({ ...newArtwork, title: e.target.value })}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                        />
+                      </div>
+
+                      {/* Nama Lengkap Siswa berupa Pilihan Dropdown Dinamis */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Nama Lengkap Siswa <span className="text-rose-500">*</span></label>
+                        <select 
+                          value={newArtwork.creator}
+                          onChange={(e) => setNewArtwork({ ...newArtwork, creator: e.target.value })}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                        >
+                          {YCAP_STUDENTS_LIST.map((studentName) => (
+                            <option key={studentName} value={studentName}>{studentName}</option>
+                          ))}
+                          <option value="Lainnya">Tulis Nama Lainnya...</option>
+                        </select>
+                      </div>
+
+                      {/* Input Kustom jika siswa memilih pilihan "Tulis Nama Lainnya..." */}
+                      {newArtwork.creator === 'Lainnya' && (
+                        <div className="space-y-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
+                          <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Masukkan Nama Siswa Lainnya <span className="text-rose-500">*</span></label>
+                          <input 
+                            type="text" 
+                            required
+                            placeholder="Tulis nama lengkap siswa..."
+                            value={newArtwork.customCreator}
+                            onChange={(e) => setNewArtwork({ ...newArtwork, customCreator: e.target.value })}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                          />
+                        </div>
+                      )}
+
+                      {/* Kelas / Jurusan */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Kelas / Kompetensi Keahlian</label>
+                        <input 
+                          type="text" 
+                          placeholder="Contoh: Kelas XII - DKV"
+                          value={newArtwork.class}
+                          onChange={(e) => setNewArtwork({ ...newArtwork, class: e.target.value })}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                        />
+                      </div>
+
+                      {/* Kategori */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Kategori Karya</label>
+                        <select 
+                          value={newArtwork.category}
+                          onChange={(e) => setNewArtwork({ ...newArtwork, category: e.target.value })}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                        >
+                          {categories.filter(c => c !== 'Semua').map(cat => (
+                            <option key={cat} value={cat}>{cat}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Harga / Nilai Apresiasi Minimum */}
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Nilai Apresiasi / Harga Donasi (Rp) <span className="text-rose-500">*</span></label>
+                        <input 
+                          type="number" 
+                          required
+                          min="5000"
+                          placeholder="Contoh: 150000"
+                          value={newArtwork.price}
+                          onChange={(e) => setNewArtwork({ ...newArtwork, price: e.target.value })}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                        />
+                      </div>
+
+                      {/* Input Berkas Unggah Poster / Gambar dari Laptop */}
+                      <div className="space-y-1.5 md:col-span-2">
+                        <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Unggah Gambar Poster dari Laptop <span className="text-rose-500">*</span></label>
+                        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                          {newArtwork.image ? (
+                            <div className="w-20 h-20 rounded-lg overflow-hidden border border-slate-200 flex-shrink-0">
+                              <img src={newArtwork.image} alt="Pratinjau Poster" className="w-full h-full object-cover" />
+                            </div>
+                          ) : (
+                            <div className="w-20 h-20 rounded-lg border border-dashed border-slate-300 flex items-center justify-center text-slate-400 bg-white flex-shrink-0">
+                              <Image className="w-6 h-6" />
+                            </div>
+                          )}
+                          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                            <label 
+                              htmlFor="artwork-file-upload" 
+                              className="cursor-pointer bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center space-x-1.5 shadow-sm"
+                            >
+                              <Upload className="w-3.5 h-3.5" />
+                              <span>Pilih Berkas Poster</span>
+                            </label>
+                            <input 
+                              type="file" 
+                              id="artwork-file-upload" 
+                              accept="image/*" 
+                              onChange={handleArtworkImageUpload} 
+                              className="hidden" 
+                            />
+                            {newArtwork.image && (
+                              <button 
+                                type="button"
+                                onClick={() => setNewArtwork(prev => ({ ...prev, image: '' }))}
+                                className="bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold px-4 py-2.5 rounded-xl text-xs transition-all flex items-center space-x-1"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Hapus Poster</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <span className="text-[10px] text-slate-400 block">Pilih berkas poster yang sudah Anda edit di laptop Anda. Jika dikosongkan, gambar template otomatis akan menyesuaikan kategori pilihan.</span>
+                      </div>
+                    </div>
+
+                    {/* Deskripsi Karya */}
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-bold text-slate-600 uppercase tracking-wider block">Cerita & Deskripsi Karya <span className="text-rose-500">*</span></label>
+                      <textarea 
+                        required
+                        rows="4"
+                        placeholder="Ceritakan tentang karya ini, bahan yang digunakan, pesan di dalamnya, atau waktu pembuatan..."
+                        value={newArtwork.description}
+                        onChange={(e) => setNewArtwork({ ...newArtwork, description: e.target.value })}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-sky-500 focus:bg-white transition-all text-slate-700"
+                      ></textarea>
+                    </div>
+
+                    <button 
+                      type="submit"
+                      className="w-full bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold py-3.5 rounded-xl shadow-md transition-all text-center text-sm md:text-base flex items-center justify-center space-x-2"
+                    >
+                      <Sparkles className="w-5 h-5 animate-pulse" />
+                      <span>Pajang Karya Sekarang</span>
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* 4. KERANJANG BELANJA (CART) */}
+              {activeTab === 'cart' && (
+                <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
+                  <div className="text-center space-y-2">
+                    <h2 className="text-2xl md:text-3xl font-extrabold text-slate-950">Keranjang Apresiasi Anda</h2>
+                    <p className="text-slate-500 text-sm">Daftar karya istimewa yang akan Anda ambil sebagai bentuk kontribusi donasi untuk YCAP.</p>
+                  </div>
+
+                  {cart.length > 0 ? (
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                      {/* Daftar Item Keranjang */}
+                      <div className="lg:col-span-2 space-y-4">
+                        {cart.map((item) => (
+                          <div key={item.id} className="bg-white/95 backdrop-blur p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between gap-4">
+                            <div className="flex items-center space-x-4">
+                              <div className="w-20 h-20 rounded-xl overflow-hidden bg-slate-50 flex-shrink-0">
+                                <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                              </div>
+                              <div>
+                                <h3 className="font-bold text-slate-800 text-sm md:text-base line-clamp-1">{item.title}</h3>
+                                <p className="text-xs text-slate-400">Karya {item.creator}</p>
+                                <span className="font-extrabold text-slate-900 text-sm block mt-1">Rp {item.price.toLocaleString('id-ID')}</span>
+                              </div>
+                            </div>
+
+                            <button 
+                              onClick={() => removeFromCart(item.id)}
+                              className="p-2 text-rose-500 hover:bg-rose-50 rounded-full transition-colors"
+                              title="Hapus Karya"
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Ringkasan & Tombol Checkout */}
+                      <div className="bg-white/95 backdrop-blur p-6 rounded-3xl border border-slate-100 shadow-md h-fit space-y-6">
+                        <h3 className="font-extrabold text-slate-800 text-lg border-b border-slate-50 pb-3">Ringkasan Pembelian</h3>
+                        
+                        <div className="space-y-3 text-sm">
+                          <div className="flex justify-between text-slate-500">
+                            <span>Jumlah Karya</span>
+                            <span className="font-bold text-slate-800">{cart.length} item</span>
+                          </div>
+                          <div className="flex justify-between text-slate-500">
+                            <span>Biaya Kemas & Pengiriman</span>
+                            <span className="text-emerald-600 font-bold">Dikoordinasikan</span>
+                          </div>
+                          <div className="border-t border-slate-50 pt-3 flex justify-between items-baseline">
+                            <span className="font-bold text-slate-800">Total Donasi</span>
+                            <span className="font-black text-2xl text-slate-950">
+                              Rp {totalCartPrice.toLocaleString('id-ID')}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          <button 
+                            onClick={handleCheckoutEmail}
+                            className="w-full bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-3.5 rounded-xl shadow-md transition-all text-sm flex items-center justify-center space-x-2"
+                          >
+                            <Mail className="w-4.5 h-4.5" />
+                            <span>Amankan & Bayar via Email</span>
+                          </button>
+                          <p className="text-[10px] text-slate-400 text-center leading-relaxed">
+                            Sistem akan memformulasikan pesanan Anda dan mengarahkannya ke Email Admin Yayasan YCAP untuk koniriman pengiriman & nomor rekening donasi resmi.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-16 bg-white/90 backdrop-blur rounded-2xl border border-slate-100 shadow-sm max-w-md mx-auto space-y-4">
+                      <ShoppingBag className="w-12 h-12 text-slate-300 mx-auto" />
+                      <h3 className="text-lg font-bold text-slate-700">Keranjang Belanja Kosong</h3>
+                      <p className="text-slate-400 text-sm px-6">Anda belum menambahkan karya seni apa pun ke dalam keranjang apresiasi.</p>
+                      <button 
+                        onClick={() => { setActiveTab('gallery'); setSelectedArtwork(null); }}
+                        className="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm transition-all shadow-md"
+                      >
+                        Buka Galeri Karya
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 5. TENTANG YCAP (ABOUT) */}
+              {activeTab === 'about' && (
+                <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in duration-300">
+                  {/* Banner Header */}
+                  <div className="bg-gradient-to-tr from-sky-600 to-indigo-600 rounded-3xl p-8 md:p-12 text-white text-center space-y-4 shadow-xl relative overflow-hidden">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.15),transparent_60%)]"></div>
+                    <h2 className="text-3xl font-extrabold tracking-tight">YCAP (Yayasan Cahaya Anak Penyelamat)</h2>
+                    <p className="text-sky-100 text-sm md:text-base max-w-2xl mx-auto">
+                      Berdedikasi untuk menyelamatkan masa depan anak-anak marjinal dan yatim piatu melalui pendidikan informal kreatif, pemulihan mental, serta pelatihan kecakapan hidup.
+                    </p>
+                  </div>
+
+                  {/* Visi Misi */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="bg-white/90 backdrop-blur p-6 md:p-8 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                      <h3 className="font-extrabold text-slate-800 text-xl flex items-center space-x-2">
+                        <span className="w-2.5 h-6 bg-sky-600 rounded-full inline-block"></span>
+                        <span>Misi Edukasi Kreatif</span>
+                      </h3>
+                      <p className="text-slate-650 text-sm leading-relaxed">
+                        Kami percaya bahwa setiap anak dilahirkan dengan potensi kreatif terpendam. YCAP hadir memfasilitasi mereka dalam berbagai bidang seni rupa, kriya lokal, digital, aksesoris, guna melahirkan anak-anak yang mandiri.
+                      </p>
+                    </div>
+
+                    <div className="bg-white/90 backdrop-blur p-6 md:p-8 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                      <h3 className="font-extrabold text-slate-800 text-xl flex items-center space-x-2">
+                        <span className="w-2.5 h-6 bg-indigo-600 rounded-full inline-block"></span>
+                        <span>Keberlanjutan Mandiri</span>
+                      </h3>
+                      <p className="text-slate-650 text-sm leading-relaxed">
+                        Melalui platform "Karya Siswa Mart" ini, para siswa didorong untuk tidak sekadar menciptakan keindahan, namun juga memahami ekosistem sirkular ekonomi kreatif. Mereka berlatih memasarkan, menghargai nilai keringat intelektual, serta berinteraksi secara sehat dengan para donatur dan kolektor seni.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Info Kontak & Pengurus (Setelah menghapus Nomor Telepon / WA) */}
+                  <div className="bg-white/90 backdrop-blur rounded-3xl border border-slate-100 shadow-md p-6 md:p-10 space-y-6">
+                    <h3 className="font-extrabold text-slate-850 text-xl text-center">Hubungi Sekretariat YCAP</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-center text-sm">
+                      
+                      {/* Alamat utama interaktif mengarah ke Google Maps */}
+                      <div className="space-y-2">
+                        <div className="bg-sky-50 text-sky-600 p-3 rounded-full w-12 h-12 flex items-center justify-center mx-auto">
+                          <MapPin className="w-5 h-5" />
+                        </div>
+                        <h4 className="font-bold text-slate-800">Alamat Utama</h4>
+                        <div className="px-2">
+                          {adminAddress ? (
+                            <a 
+                              href={`https://maps.google.com/?q=${encodeURIComponent(adminAddress)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sky-600 hover:text-sky-800 text-xs leading-relaxed transition-colors block underline font-medium"
+                              title="Buka di Google Maps"
+                            >
+                              {adminAddress}
+                            </a>
+                          ) : (
+                            <span className="text-rose-500 text-xs block font-medium">
+                              Belum diatur (Silakan isi di Panel Kendali)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Email resmi interaktif menggunakan Mailto Link */}
+                      <div className="space-y-2">
+                        <div className="bg-emerald-50 text-emerald-600 p-3 rounded-full w-12 h-12 flex items-center justify-center mx-auto">
+                          <Mail className="w-5 h-5" />
+                        </div>
+                        <h4 className="font-bold text-slate-800">Email Resmi</h4>
+                        <div className="px-2">
+                          {adminEmail ? (
+                            <a 
+                              href={`mailto:${adminEmail}`}
+                              className="text-sky-600 hover:text-sky-800 text-xs break-all transition-colors block underline font-medium"
+                              title="Kirim Email Langsung"
+                            >
+                              {adminEmail}
+                            </a>
+                          ) : (
+                            <span className="text-rose-500 text-xs block font-medium">
+                              Belum diatur (Silakan isi di Panel Kendali)
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+
+                </div>
+              )}
+
+            </div>
+          )}
+
+        </main>
+
+        {/* FOOTER DESKTOP */}
+        <footer className="bg-slate-900/95 text-slate-400 py-10 mt-auto border-t border-slate-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div className="text-center md:text-left space-y-2">
+              <span className="font-extrabold text-lg text-white">Karya Siswa YCAP</span>
+              <p className="text-xs text-slate-500">© 2026 Yayasan Cahaya Anak Papua (YCAP). Hak Cipta Dilindungi.</p>
+            </div>
+            {/* TAUTAN MENU DI BAWAH INI TELAH DIHAPUS SEPENUHNYA UNTUK MEMBERIKAN TAMPILAN BERSIH MINIMALIS */}
+          </div>
+        </footer>
+
+        {/* MODAL: Form Edit Karya Khusus Admin */}
+        {editingArtwork && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <form 
+              onSubmit={saveEditedArtwork}
+              className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 animate-in fade-in zoom-in-95 duration-200 shadow-xl overflow-y-auto max-h-[90vh]"
+            >
+              <div className="flex justify-between items-center border-b pb-3">
+                <h3 className="font-extrabold text-slate-900 text-lg flex items-center gap-1.5">
+                  <Edit2 className="w-5 h-5 text-sky-600" />
+                  <span>Edit Detail Karya Siswa</span>
+                </h3>
+                <button 
+                  type="button" 
+                  onClick={() => setEditingArtwork(null)}
+                  className="text-slate-400 hover:text-slate-600 font-bold"
+                >
+                  Tutup
+                </button>
+              </div>
+
+              <div className="space-y-3 text-sm text-slate-700">
+                <div>
+                  <label className="text-xs font-bold text-slate-500 block mb-1">JUDUL KARYA</label>
+                  <input 
+                    type="text" 
+                    required
+                    value={editingArtwork.title}
+                    onChange={(e) => setEditingArtwork({ ...editingArtwork, title: e.target.value })}
+                    className="w-full bg-slate-50 border rounded-xl py-2 px-3 text-slate-700 focus:outline-none focus:border-sky-500"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-bold text-slate-500 block mb-1">NAMA PEMBUAT</label>
+                    <select 
+                      value={YCAP_STUDENTS_LIST.includes(editingArtwork.creator) ? editingArtwork.creator : 'Lainnya'}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditingArtwork({ 
+                          ...editingArtwork, 
+                          creator: val === 'Lainnya' ? '' : val 
+                        });
+                      }}
+                      className="w-full bg-slate-50 border rounded-xl py-2 px-3 text-slate-700 focus:outline-none focus:border-sky-500"
+                    >
+                      {YCAP_STUDENTS_LIST.map((student) => (
+                        <option key={student} value={student}>{student}</option>
+                      ))}
+                      <option value="Lainnya">Tulis Nama Lainnya...</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-500 block mb-1">KELAS</label>
+                    <input 
+                      type="text" 
+                      value={editingArtwork.class || ''}
+                      onChange={(e) => setEditingArtwork({ ...editingArtwork, class: e.target.value })}
+                      className="w-full bg-slate-50 border rounded-xl py-2 px-3 text-slate-700 focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Kolom nama manual jika memilih "Lainnya" */}
+                {!YCAP_STUDENTS_LIST.includes(editingArtwork.creator) && (
+                  <div className="animate-in fade-in duration-200">
+                    <label className="text-xs font-bold text-slate-500 block mb-1">MASUKKAN NAMA SISWA LAINNYA <span className="text-rose-500">*</span></label>
+                    <input 
+                      type="text" 
+                      required
+                      value={editingArtwork.creator}
+                      onChange={(e) => setEditingArtwork({ ...editingArtwork, creator: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2 px-3 text-slate-700 focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-bold text-slate-500 block mb-1">KATEGORI</label>
+                    <select 
+                      value={editingArtwork.category}
+                      onChange={(e) => setEditingArtwork({ ...editingArtwork, category: e.target.value })}
+                      className="w-full bg-slate-50 border rounded-xl py-2 px-3 text-slate-700 focus:outline-none focus:border-sky-500"
+                    >
+                      {categories.filter(c => c !== 'Semua').map(cat => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    {/* INPUT NILAI APRESIASI / HARGA DONASI YANG DAPAT DIUBAH OLEH ADMIN SECARA DINAMIS */}
+                    <label className="text-xs font-bold text-slate-500 block mb-1 font-extrabold text-sky-700">NILAI APRESIASI / DONASI (RP)</label>
+                    <input 
+                      type="number" 
+                      required
+                      min="5000"
+                      value={editingArtwork.price}
+                      onChange={(e) => setEditingArtwork({ ...editingArtwork, price: e.target.value })}
+                      className="w-full bg-slate-50 border border-sky-300 rounded-xl py-2.5 px-3 text-slate-900 font-extrabold focus:outline-none focus:border-sky-500 focus:bg-white"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-500 block mb-1">DESKRIPSI KARYA</label>
+                  <textarea 
+                    required
+                    rows="3"
+                    value={editingArtwork.description}
+                    onChange={(e) => setEditingArtwork({ ...editingArtwork, description: e.target.value })}
+                    className="w-full bg-slate-50 border rounded-xl py-2 px-3 text-slate-700 focus:outline-none focus:border-sky-500"
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-500 block mb-1">GANTI GAMBAR POSTER (LAPTOP)</label>
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-lg overflow-hidden border flex-shrink-0">
+                      <img src={editingArtwork.image} alt="Pratinjau" className="w-full h-full object-cover" />
+                    </div>
+                    <input 
+                      type="file" 
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            setEditingArtwork({ ...editingArtwork, image: reader.result });
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                      className="w-full text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t flex gap-3">
+                <button 
+                  type="button"
+                  onClick={() => setEditingArtwork(null)}
+                  className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition-all text-xs"
+                >
+                  Batal
+                </button>
+                <button 
+                  type="submit"
+                  className="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl transition-all text-xs"
+                >
+                  Simpan Perubahan
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Modal Konfirmasi Hapus Kustom Khusus untuk Iframe/Sandbox */}
+        {deletingArtworkId && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200 shadow-xl">
+              <div className="bg-rose-50 text-rose-600 p-4 rounded-full w-16 h-16 flex items-center justify-center mx-auto">
+                <Trash2 className="w-8 h-8" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-extrabold text-slate-900 text-lg">Konfirmasi Penghapusan</h3>
+                <p className="text-slate-500 text-xs leading-relaxed">
+                  Apakah Anda yakin ingin menghapus karya siswa ini dari galeri dan sistem aplikasi secara permanen? Tindakan ini tidak dapat dibatalkan.
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <button 
+                  type="button" 
+                  onClick={() => setDeletingArtworkId(null)}
+                  className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition-all text-xs"
+                >
+                  Batal
+                </button>
+                <button 
+                  type="button"
+                  onClick={confirmDeleteArtwork}
+                  className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition-all text-xs"
+                >
+                  Hapus Permanen
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MODAL SUKSES PEMBELIAN SIMULASI */}
+        {checkoutStatus === 'success' && (
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
+              <div className="bg-emerald-50 text-emerald-600 p-4 rounded-full w-16 h-16 flex items-center justify-center mx-auto">
+                <Check className="w-10 h-10" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-extrabold text-slate-900 text-xl">Transaksi Diinisialisasi!</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">
+                  Terima kasih atas kepedulian Anda terhadap kreativitas anak bangsa! Pesanan Anda telah diformat dan diteruskan langsung ke email resmi admin YCAP.
+                </p>
+              </div>
+              <button 
+                onClick={() => setCheckoutStatus(null)}
+                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl transition-all text-sm"
+              >
+                Kembali Belanja
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
